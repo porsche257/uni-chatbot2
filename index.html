@@ -1,90 +1,274 @@
 <!doctype html>
 <html lang="th">
-
 <head>
-    <meta charset="utf-8">
-    <title>จัดการเอกสารแชทบอท</title>
-    <script src="./support.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>จัดการเอกสารแชทบอท</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #14284B;
+      --ink: #1C2333;
+      --muted: #5B6478;
+      --line: #E1DFD7;
+      --soft: #F6F5F1;
+      --ok: #1E7B4B;
+      --err: #B3261E;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--soft);
+      line-height: 1.6;
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 0 40px;
+      min-height: 64px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 24px;
+    }
+    header .title { font-weight: 600; font-size: 18px; }
+    header a { color: #fff; font-size: 14px; }
+    main { max-width: 1100px; margin: 0 auto; padding: 40px 24px 80px; }
+    h1 { margin: 0 0 8px; font-size: 32px; color: var(--navy); }
+    .lead { margin: 0 0 32px; color: var(--muted); }
+    .card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .card h2 { margin: 0 0 16px; font-size: 16px; font-weight: 600; }
+    ol.steps {
+      list-style: none; margin: 0; padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px; font-size: 14px;
+    }
+    ol.steps li { background: var(--soft); border-radius: 10px; padding: 12px; }
+    ol.steps .n { color: var(--muted); font-size: 12px; }
+
+    .drop {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 8px; text-align: center; cursor: pointer;
+      border: 2px dashed var(--navy); border-radius: 14px; background: #fff;
+      padding: 40px 24px; margin-bottom: 16px; transition: background .15s;
+    }
+    .drop.over { background: #EAF0FA; }
+    .drop strong { font-size: 17px; }
+    .drop small { color: var(--muted); }
+    .picked {
+      display: none; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--soft); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px;
+      font-size: 15px; word-break: break-all;
+    }
+    .picked.show { display: flex; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    button {
+      font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+      border: 0; border-radius: 10px; padding: 12px 22px;
+      background: var(--navy); color: #fff;
+    }
+    button.ghost { background: transparent; color: var(--navy); border: 1px solid var(--line); padding: 6px 12px; font-weight: 500; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    #msg { font-size: 15px; min-height: 24px; }
+    #msg.ok { color: var(--ok); }
+    #msg.err { color: var(--err); }
+    #msg.busy { color: var(--muted); }
+
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left; font-weight: 600; font-size: 13px; color: var(--muted);
+      padding: 10px 16px; border-bottom: 1px solid var(--line);
+    }
+    td { padding: 14px 16px; border-bottom: 1px solid #EEECE5; font-size: 15px; word-break: break-all; }
+    .badge { display: inline-block; font-size: 13px; padding: 2px 10px; border-radius: 999px; }
+    .badge.ok { background: #E3F3EA; color: var(--ok); }
+    .badge.err { background: #FBE8E6; color: var(--err); }
+    .empty { color: var(--muted); padding: 16px; }
+    .note { color: var(--muted); font-size: 13px; margin-top: 12px; }
+    code { background: var(--soft); padding: 1px 6px; border-radius: 6px; font-size: 13px; }
+    @media (max-width: 640px) {
+      header { padding: 12px 20px; }
+      main { padding: 24px 16px 60px; }
+      h1 { font-size: 26px; }
+    }
+  </style>
 </head>
-
 <body>
-    <x-dc>
-        <helmet>
-            <link rel="preconnect" href="https://fonts.googleapis.com">
-            <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap"
-                rel="stylesheet">
-            <style>
-                body {
-                    margin: 0;
-                    font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
-                    color: #1C2333;
-                    background: #F6F5F1;
-                    line-height: 1.6
-                }
+  <header>
+    <div class="title">จัดการเอกสารแชทบอท · มหาวิทยาลัยตัวอย่าง</div>
+    <a href="index.html">← กลับหน้าเว็บ</a>
+  </header>
 
-                a {
-                    color: #14284B
-                }
+  <main>
+    <h1>คลังความรู้ของบอท</h1>
+    <p class="lead">อัปโหลดไฟล์ PDF แล้วระบบจะแยกข้อความ ตัดเป็นชิ้น และเก็บลงฐานข้อมูล เพื่อให้บอทตอบจากเอกสารเหล่านี้</p>
 
-                button {
-                    font-family: inherit;
-                    cursor: pointer
-                }
+    <section class="card">
+      <h2>ขั้นตอนหลังอัปโหลด</h2>
+      <ol class="steps">
+        <li><div class="n">1</div>อัปโหลด PDF</li>
+        <li><div class="n">2</div>แยกข้อความจากไฟล์</li>
+        <li><div class="n">3</div>ตัดเป็นชิ้นเล็ก</li>
+        <li><div class="n">4</div>สร้าง Embedding</li>
+        <li><div class="n">5</div>เก็บใน Vector Database</li>
+      </ol>
+    </section>
 
-                th {
-                    text-align: left;
-                    font-weight: 600;
-                    font-size: 13px;
-                    color: #5B6478;
-                    padding: 10px 16px;
-                    border-bottom: 1px solid #E1DFD7
-                }
+    <section class="card">
+      <h2>อัปโหลดเอกสารใหม่</h2>
 
-                td {
-                    padding: 14px 16px;
-                    border-bottom: 1px solid #EEECE5;
-                    font-size: 15px
-                }
-            </style>
-        </helmet>
-        <div style="min-height:920px">
-            <header
-                style="background:#14284B;color:#fff;padding:0 40px;min-height:64px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px">
-                <div style="font-weight:600;font-size:18px">จัดการเอกสารแชทบอท · มหาวิทยาลัยตัวอย่าง</div>
-                <a href="Main.dc.html" style="color:#fff;font-size:14px">← กลับหน้าเว็บ</a>
-            </header>
+      <label class="drop" id="drop" for="pdf">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#14284B" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
+        </svg>
+        <strong>คลิกเพื่อเลือกไฟล์ หรือลากไฟล์มาวางที่นี่</strong>
+        <small>รองรับเฉพาะ PDF ที่มีข้อความจริง (ไม่ใช่ภาพสแกน) ขนาดไม่เกิน 20 MB</small>
+      </label>
+      <input id="pdf" type="file" accept="application/pdf,.pdf" hidden>
 
-            <main style="max-width:1200px;margin:0 auto;padding:40px">
-                <h1 style="margin:0 0 8px;font-size:32px;color:#14284B">คลังความรู้ของบอท</h1>
-                <p style="margin:0 0 32px;color:#5B6478">อัปโหลดไฟล์ PDF แล้วระบบจะแยกข้อความ ตัดเป็นชิ้น
-                    และเก็บลงฐานข้อมูล เพื่อให้บอทตอบจากเอกสารเหล่านี้</p>
+      <div class="picked" id="picked">
+        <span id="pickedName"></span>
+        <button class="ghost" id="clearBtn" type="button">เปลี่ยนไฟล์</button>
+      </div>
 
-                <div
-                    style="background:#fff;border:1px solid #E1DFD7;border-radius:14px;padding:24px;margin-bottom:24px">
-                    <div style="font-weight:600;margin-bottom:16px">ขั้นตอนหลังอัปโหลด</div>
-                    <ol
-                        style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;font-size:14px">
-                        <li style="background:#F6F5F1;border-radius:10px;padding:12px">
-                            <div style="color:#5B6478;font-size:12px">1</div>อัปโหลด PDF
-                        </li>
-                        <li style="background:#F6F5F1;border-radius:10px;padding:12px">
-                            <div style="color:#5B6478;font-size:12px">2</div>แยกข้อความ (OCR ถ้าเป็นภาพสแกน)
-                        </li>
-                        <li style="background:#F6F5F1;border-radius:10px;padding:12px">
-                            <div style="color:#5B6478;font-size:12px">3</div>ตัดเป็นชิ้นเล็ก
-                        </li>
-                        <li style="background:#F6F5F1;border-radius:10px;padding:12px">
-                            <div style="color:#5B6478;font-size:12px">4</div>สร้าง Embedding
-                        </li>
-                        <li style="background:#F6F5F1;border-radius:10px;padding:12px">
-                            <div style="color:#5B6478;font-size:12px">5</div>เก็บใน Vector Database
-                        </li>
-                    </ol>
-                </div>
+      <div class="row">
+        <button id="uploadBtn" type="button" disabled>อัปโหลดเข้าคลังความรู้</button>
+        <div id="msg" role="status" aria-live="polite"></div>
+      </div>
+      <p class="note">ไฟล์ที่เป็นภาพสแกนจะอ่านข้อความไม่ได้ ต้องใช้ PDF ที่ลากเลือกตัวหนังสือได้</p>
+    </section>
 
-                <label for="pdf"
-                    style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px dashed #14284B;border-radius:14px;background:#fff;padding:40px 24px;text-align:center;cursor:pointer;margin-bottom:32px">
-                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#14284B" stroke-width="1.8"
-                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
-                    </svg>
+    <section class="card">
+      <h2>ไฟล์ที่อัปโหลดในหน้านี้</h2>
+      <table>
+        <thead>
+          <tr><th>ชื่อไฟล์</th><th>ขนาด</th><th>เวลา</th><th>สถานะ</th></tr>
+        </thead>
+        <tbody id="history">
+          <tr><td colspan="4" class="empty">ยังไม่มีการอัปโหลด</td></tr>
+        </tbody>
+      </table>
+      <p class="note">รายการนี้แสดงเฉพาะที่อัปโหลดในหน้านี้ตอนนี้ ข้อมูลทั้งหมดอยู่ในตาราง <code>documents</code> ของ Supabase</p>
+    </section>
+  </main>
+
+  <script>
+    // ====== ตั้งค่า ======
+    // ตอนทดสอบใช้ webhook-test (ต้องกด Listen for test event ใน n8n ก่อนทุกครั้ง)
+    // ใช้งานจริงเปลี่ยนเป็น .../webhook/upload แล้วกด Publish workflow
+    const WEBHOOK_URL = "https://porsche.app.n8n.cloud/webhook-test/upload";
+    const MAX_MB = 20;
+    // =====================
+
+    const input = document.getElementById("pdf");
+    const drop = document.getElementById("drop");
+    const picked = document.getElementById("picked");
+    const pickedName = document.getElementById("pickedName");
+    const clearBtn = document.getElementById("clearBtn");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const msg = document.getElementById("msg");
+    const history = document.getElementById("history");
+
+    let file = null;
+    let historyCount = 0;
+
+    function setMsg(text, kind) {
+      msg.textContent = text || "";
+      msg.className = kind || "";
+    }
+
+    function fmtSize(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / 1024 / 1024).toFixed(1) + " MB";
+    }
+
+    function setFile(f) {
+      setMsg("");
+      if (!f) { file = null; }
+      else if (f.type !== "application/pdf" && !/\.pdf$/i.test(f.name)) {
+        file = null; setMsg("รองรับเฉพาะไฟล์ PDF", "err");
+      } else if (f.size > MAX_MB * 1024 * 1024) {
+        file = null; setMsg("ไฟล์ใหญ่เกิน " + MAX_MB + " MB", "err");
+      } else if (f.size === 0) {
+        file = null; setMsg("ไฟล์ว่างเปล่า", "err");
+      } else {
+        file = f;
+      }
+      picked.classList.toggle("show", !!file);
+      pickedName.textContent = file ? file.name + " (" + fmtSize(file.size) + ")" : "";
+      uploadBtn.disabled = !file;
+      if (!file) input.value = "";
+    }
+
+    input.addEventListener("change", () => setFile(input.files[0]));
+    clearBtn.addEventListener("click", () => setFile(null));
+
+    ["dragenter", "dragover"].forEach(ev =>
+      drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+    ["dragleave", "drop"].forEach(ev =>
+      drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+    drop.addEventListener("drop", e => {
+      const f = e.dataTransfer.files[0];
+      if (f) setFile(f);
+    });
+
+    function addHistory(name, size, ok, note) {
+      if (historyCount === 0) history.innerHTML = "";
+      historyCount++;
+      const tr = document.createElement("tr");
+      const time = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
+      const cells = [name, fmtSize(size), time];
+      cells.forEach(t => { const td = document.createElement("td"); td.textContent = t; tr.appendChild(td); });
+      const td = document.createElement("td");
+      const b = document.createElement("span");
+      b.className = "badge " + (ok ? "ok" : "err");
+      b.textContent = ok ? "สำเร็จ" : (note || "ล้มเหลว");
+      td.appendChild(b);
+      tr.appendChild(td);
+      history.insertBefore(tr, history.firstChild);
+    }
+
+    uploadBtn.addEventListener("click", async () => {
+      if (!file) return;
+      const current = file;
+      const form = new FormData();
+      form.append("data", current, current.name);   // ชื่อ field ต้องเป็น "data" ให้ตรงกับ n8n
+
+      uploadBtn.disabled = true;
+      setMsg("กำลังอัปโหลดและประมวลผล อาจใช้เวลาสักครู่...", "busy");
+
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 120000);
+      try {
+        const res = await fetch(WEBHOOK_URL, { method: "POST", body: form, signal: ctrl.signal });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        setMsg("อัปโหลดสำเร็จ: " + current.name, "ok");
+        addHistory(current.name, current.size, true);
+        setFile(null);
+      } catch (err) {
+        const text = err.name === "AbortError"
+          ? "หมดเวลา (เกิน 2 นาที)"
+          : "อัปโหลดไม่สำเร็จ ตรวจ URL / CORS / สถานะ workflow ใน n8n";
+        setMsg(text, "err");
+        addHistory(current.name, current.size, false, err.name === "AbortError" ? "หมดเวลา" : "ล้มเหลว");
+        uploadBtn.disabled = false;
+      } finally {
+        clearTimeout(timer);
+      }
+    });
+  </script>
+</body>
+</html>
